@@ -169,11 +169,24 @@ const syncUserProfileImage = (state, latest) => {
   localStorage.setItem("user", JSON.stringify(state.user));
 };
 
+// localStorage can hold the text "undefined" / broken JSON (for example another
+// app on the same localhost address wrote it). Never crash the whole app for that.
+const readSavedUser = () => {
+  try {
+    const raw = localStorage.getItem("user");
+    if (!raw || raw === "undefined" || raw === "null") return null;
+    return JSON.parse(raw) || null;
+  } catch {
+    localStorage.removeItem("user");
+    return null;
+  }
+};
+
 const authSlice = createSlice({
   name: "auth",
 
   initialState: {
-    user: JSON.parse(localStorage.getItem("user")) || null,
+    user: readSavedUser(),
     token: localStorage.getItem("token") || null,
     loading: false,
     error: null,
@@ -268,11 +281,15 @@ const authSlice = createSlice({
           action.payload.token
         );
 
-        // Save user
-        localStorage.setItem(
-          "user",
-          JSON.stringify(action.payload.user)
-        );
+        // Save user (never store the text "undefined")
+        if (action.payload.user) {
+          localStorage.setItem(
+            "user",
+            JSON.stringify(action.payload.user)
+          );
+        } else {
+          localStorage.removeItem("user");
+        }
       })
 
       .addCase(login.rejected, (state, action) => {

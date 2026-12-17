@@ -32,7 +32,10 @@ export const getPublicFormLinkApi = async (token) => {
 };
 
 // Is the plain /form (no ?link=) open? -> { data: { open } }  (set from the admin panel)
-export const getPublicFormStatusApi = async () => {
-  const response = await publicApi.get("/public/contact/status");
+// `form` = "creator" for the /creator page (its own switch).
+export const getPublicFormStatusApi = async (form = "") => {
+  const response = await publicApi.get("/public/contact/status", {
+    params: form ? { form } : undefined,
+  });
   return response.data;
 };

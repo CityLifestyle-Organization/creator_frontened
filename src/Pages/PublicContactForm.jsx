@@ -44,6 +44,20 @@ const renderClosedCard = (isFull) => (
   </div>
 );
 
+// /creator page while the admin has closed it.
+const renderCreatorClosedCard = () => (
+  <div className="cityFormLinkNote cityFormLinkNote--blocked cityFormLinkNote--closed">
+    <span className="cityFormLinkNote__icon" aria-hidden="true"><FaLock /></span>
+    <h2>Form Temporarily Closed</h2>
+    <p className="cityFormLinkNote__lead">
+      Thank you for your interest in City Lifestyle.
+    </p>
+    <p>
+      We are not accepting new submissions right now. Please check back in a little while.
+    </p>
+  </div>
+);
+
 // Plain /form (no link): registrations for this event are over - invite the
 // person to the next event instead of showing "Registrations Full".
 const renderNextEventCard = () => (
@@ -63,8 +77,8 @@ const renderNextEventCard = () => (
   </div>
 );
 
-// `creator` = the /creator page: the same form and design, but it is always open
-// and never uses a share link (?link=...).
+// `creator` = the /creator page: the same form and design, never uses a share link
+// (?link=...). It is opened / closed from the admin panel (Contact Book -> "Creator form" switch).
 export default function PublicContactForm({ creator = false }) {
   const [searchParams] = useSearchParams();
   const token = creator ? "" : (searchParams.get("link") || "").trim();
@@ -77,8 +91,8 @@ export default function PublicContactForm({ creator = false }) {
   const [plainOpen, setPlainOpen] = useState(null);
 
   useEffect(() => {
-    if (token || creator) return;
-    getPublicFormStatusApi()
+    if (token) return;
+    getPublicFormStatusApi(creator ? "creator" : "")
       .then((res) => setPlainOpen(res?.data?.open !== false))
       // If the status cannot be read, show the form: the server still refuses it when closed.
       .catch(() => setPlainOpen(true));
@@ -103,7 +117,10 @@ export default function PublicContactForm({ creator = false }) {
 
   const renderBody = () => {
     if (creator) {
-      return <CreateContactModal publicMode creatorMode onClose={() => {}} />;
+      if (plainOpen === null) return <p className="cityFormLinkNote">Loading...</p>;
+      return plainOpen
+        ? <CreateContactModal publicMode creatorMode onClose={() => {}} />
+        : renderCreatorClosedCard();
     }
 
     if (!token) {

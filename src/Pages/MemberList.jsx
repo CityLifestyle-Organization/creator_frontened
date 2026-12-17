@@ -21,6 +21,7 @@ import CommonTable from "../Components/CommonTable";
 import CommonEmptyState from "../Components/CommonEmptyState";
 import CommonPagination from "../Components/CommonPagination";
 import ImportMembersModal from "../Components/ImportMembersModal";
+import FormSwitch from "../Components/FormSwitch";
 import MoveToGuestListModal from "../Components/MoveToGuestListModal";
 import EditMemberModal from "../Components/EditMemberModal";
 import MultiSelect from "../Components/MultiSelect";
@@ -875,6 +876,8 @@ export default function MemberList() {
         }
         actions={
           <div className="contactPage__headerActions">
+            {/* Open / Close the public creator form (/creator) - no code change needed */}
+            <FormSwitch name="creator" label="Creator form (/creator)" />
             <button
               type="button"
               className="contactPage__createButton"
