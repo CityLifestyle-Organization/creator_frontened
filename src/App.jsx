@@ -34,6 +34,7 @@ import "react-toastify/dist/ReactToastify.css";
 const Profile = lazy(() => import("./Pages/Profile"));
 const Admin = lazy(() => import("./Pages/Admin"));
 const ContactList = lazy(() => import("./Pages/ContactList"));
+const InviteQrCards = lazy(() => import("./Pages/InviteQrCards"));
 const InviteCards = lazy(() => import("./Pages/InviteCards"));
 const GuestCardDesign = lazy(() => import("./Pages/GuestCardDesign"));
 const MemberList = lazy(() => import("./Pages/MemberList"));
@@ -63,6 +64,7 @@ const privateRoutes = [
   "/admin",
   "/gust-list",
   "/invite-cards",
+  "/invite-qr-cards",
   "/guest-card-design",
   "/contact-book",
   "/ghost-list",
@@ -199,6 +201,7 @@ function App() {
           <Route element={<ProtectedRoute adminOnly />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/invite-qr-cards" element={<InviteQrCards />} />
             <Route path="/invite-cards" element={<InviteCards />} />
             <Route path="/guest-card-design" element={<GuestCardDesign />} />
             <Route path="/ghost-list" element={<BlockList />} />
