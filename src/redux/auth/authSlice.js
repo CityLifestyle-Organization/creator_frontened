@@ -14,7 +14,16 @@ export const login = createAsyncThunk(
   "auth/login",
   async (data, thunkAPI) => {
     try {
-      return await loginApi(data);
+      const result = await loginApi(data);
+      // A real login answer always has a token. If it does not, the request did
+      // not reach the backend (wrong / missing VITE_API_BASE_URL gives the
+      // website's own HTML page back). Never save "undefined" in that case.
+      if (!result || typeof result !== "object" || !result.token) {
+        return thunkAPI.rejectWithValue(
+          "Cannot reach the server. Please check VITE_API_BASE_URL in the frontend .env and restart."
+        );
+      }
+      return result;
     } catch (error) {
       // Always trust the backend's actual message when present. The
       // backend intentionally returns the SAME generic message

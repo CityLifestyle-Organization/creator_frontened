@@ -10,6 +10,7 @@ import "../assets/CSS/CreateContactModal.css";
 import { showError, showSuccess } from "../utilits/toast";
 import { getErrorText } from "../utilits/apiError";
 import ContactPhotoPicker from "./ContactPhotoPicker";
+import prepareImageFile from "../utilits/prepareImageFile";
 import { getInstagramUrl, instagramLinkError } from "../utilits/instagram";
 import {
   getPublicCategoriesApi,
@@ -283,7 +284,8 @@ export default function CreateContactModal({
   // kind = "profile" | "spouse". A newly picked file replaces whatever was
   // there; Remove on a SAVED photo sets `remove` so the backend deletes it
   // (a photo that was only just picked, never saved, simply disappears).
-  const pickPhoto = (kind, file) => {
+  const pickPhoto = async (kind, pickedFile) => {
+    let file = pickedFile;
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
       showError("Only PNG, JPG, JPEG and WEBP files are allowed.");
       return;
@@ -291,6 +293,14 @@ export default function CreateContactModal({
 
     if (file.size > MAX_IMAGE_BYTES) {
       showError("Image size should be less than 100MB.");
+      return;
+    }
+
+    // Read the photo into memory now (iPhone can hand over an empty file later).
+    try {
+      file = await prepareImageFile(file);
+    } catch (err) {
+      showError("This photo could not be read. Please choose it again.");
       return;
     }
 
@@ -662,6 +672,10 @@ export default function CreateContactModal({
       payload.append("professionCategory", formData.professionCategory);
     }
 
+    if (profilePhoto.file && profilePhoto.file.size === 0) {
+      showError("Profile photo is empty. Please choose the photo again.");
+      return;
+    }
     if (profilePhoto.file) {
       payload.append("profileImage", profilePhoto.file);
     } else if (profilePhoto.remove) {

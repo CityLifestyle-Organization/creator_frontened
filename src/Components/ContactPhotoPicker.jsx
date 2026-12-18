@@ -13,11 +13,18 @@ export default function ContactPhotoPicker({
 }) {
   const inputRef = useRef(null);
 
-  const handleChange = (e) => {
-    const file = e.target.files?.[0];
-    // Reset so picking the same file again after removing it still fires.
-    e.target.value = "";
-    if (file) onPick(file);
+  const handleChange = async (e) => {
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      // Wait until the photo is fully read: resetting the input earlier makes
+      // iPhone Safari upload the file with 0 bytes ("Input Buffer is empty").
+      await onPick(file);
+    } finally {
+      // Reset so picking the same file again after removing it still fires.
+      input.value = "";
+    }
   };
 
   return (
