@@ -7,7 +7,8 @@
 /* 12-column grid, every row filled:
      Row 1: Booking (4)      + Booking - Quantity Wise (8)
      Row 2: Entry Report (4) + Attendance Confirmation (8)
-     Row 3: Crew (12) */
+     Row 3: Crew (12)
+     Row 4: Invitation QR Cards (12) */
 .dashboardPage .dashSections {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -26,6 +27,7 @@
 }
 
 .dashboardPage .dashSection--crew,
+.dashboardPage .dashSection--invite,
 .dashboardPage .dashSection--run {
   grid-column: 1 / -1;
 }
@@ -37,6 +39,7 @@
   .dashboardPage .dashSection--quantity,
   .dashboardPage .dashSection--attendance,
   .dashboardPage .dashSection--crew,
+  .dashboardPage .dashSection--invite,
   .dashboardPage .dashSection--run {
     grid-column: 1 / -1;
   }

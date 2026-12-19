@@ -352,6 +352,7 @@
      Row 1: Booking (4)          + Booking - Quantity Wise (8)
      Row 2: Entry Report (4)     + Attendance Confirmation (8)
      Row 3: Crew (12)
+     Row 4: Invitation QR Cards (12)
    The order in DashboardPage.jsx is Booking, Quantity, Entry, Attendance,
    Crew, so the pairs above sit side by side. */
 .dashSections {
@@ -372,6 +373,7 @@
 }
 
 .dashSection--crew,
+.dashSection--invite,
 .dashSection--run {
   grid-column: 1 / -1;
 }
@@ -383,6 +385,7 @@
   .dashSection--quantity,
   .dashSection--attendance,
   .dashSection--crew,
+  .dashSection--invite,
   .dashSection--run {
     grid-column: 1 / -1;
   }
