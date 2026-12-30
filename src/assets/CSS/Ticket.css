@@ -273,3 +273,5 @@
 .pass--embedded a.pass__btn { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
 /* Name / Mobile / Entry Type pass: large event logo */
 .pass--simple .pass__logo { width: 240px; max-width: 100%; }
+.pass--simple .pass__issued { margin: 4px 0 0; font-size: 11px; font-weight: 600; color: #333; }
+.pass--simple .pass__free { margin: 8px 0 0; font-size: clamp(9px, 2.9vw, 11px); font-weight: 700; text-transform: uppercase; white-space: nowrap; color: #8b0609; }
