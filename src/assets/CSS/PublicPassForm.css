@@ -31,7 +31,14 @@
   .passForm__artbook { width: 104px; height: 104px; }
   .passForm__brand { width: 220px; }
   .passForm__hero h1 img { width: 440px; }
-  .passForm__card { padding: 64px 72px; }
+  .passForm__card { max-width: 960px; padding: 64px 72px; }
+  /* Two fields side by side. */
+  .passForm__card form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .passForm__card input, .passForm__card select { height: 72px; font-size: 17px; min-width: 0; }
+  .passForm__error, .passForm__button { grid-column: 1 / -1; }
+  .passForm__button { justify-self: end; min-width: 260px; }
+  /* Manual adds a fifth field: Reference then takes the full row. */
+  .passForm__card form select[aria-label="Reference"]:nth-of-type(2):nth-child(5) { grid-column: 1 / -1; }
 }
 @media (max-width: 480px) {
   .passForm__button { align-self: stretch; text-align: center; }
