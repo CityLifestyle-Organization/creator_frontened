@@ -52,3 +52,7 @@
 .srcTab.srcTab--creator::before { background: #2f6fed; }
 .srcTab.srcTab--sparkle::before { background: #8b4fd8; }
 .srcTab.srcTab--on::before      { background: #ffffff; }
+
+/* ---- Sufi (/form) ---- */
+.memberPage__tag.memberPage__tag--sufi { background: #e0f4f4; color: #0f6b6b; }
+.contactPage__statusTab.contactPage__statusTab--src-sufi::before { background: #138a8a; }

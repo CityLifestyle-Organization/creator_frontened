@@ -77,8 +77,9 @@ const SOURCE_TABS = [
   { value: "lr", label: "Let's Run", countKey: "lr", tone: "src-lr" },
   { value: "creator", label: "City Lifestyle", countKey: "creator", tone: "src-creator" },
   { value: "sparkle", label: "Sparkle", countKey: "sparkle", tone: "src-sparkle" },
+  { value: "sufi", label: "Sufi", countKey: "sufi", tone: "src-sufi" },
 ];
-const SOURCE_LABEL = { cl: "Parv", lr: "Let's Run", cafe: "Achieve", creator: "City Lifestyle", sparkle: "Sparkle" };
+const SOURCE_LABEL = { cl: "Parv", lr: "Let's Run", cafe: "Achieve", creator: "City Lifestyle", sparkle: "Sparkle", sufi: "Sufi" };
 
 // Inside the Needs Fix tab: show every problem row, or only one kind.
 const FIX_TABS = [
@@ -831,7 +832,7 @@ export default function MemberList() {
           {isImportOpen && (
             <ImportMembersModal
               defaultSource={SELF_SOURCE}
-              sources={SOURCE_TABS.filter((t) => t.value && t.value !== "sparkle").map((t) => ({
+              sources={SOURCE_TABS.filter((t) => t.value && t.value !== "sparkle" && t.value !== "sufi").map((t) => ({
                 value: t.value,
                 label: t.label,
                 disabled: t.value !== SELF_SOURCE && connected[t.value] === false,
@@ -888,6 +889,7 @@ export default function MemberList() {
           <div className="contactPage__headerActions">
             {/* Open / Close the public creator form (/creator) - no code change needed */}
             <FormSwitch name="creator" label="Creator form (/creator)" />
+            <FormSwitch name="pass" label="Pass form (/form)" />
             <button
               type="button"
               className="contactPage__createButton"

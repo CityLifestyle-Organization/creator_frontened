@@ -22,6 +22,7 @@ const ViewBooking = lazy(() => import("./Pages/ViewBooking"));
 const RegisterUsers = lazy(() => import("./Components/RegisterUsers"));
 const PublicRegisterUser = lazy(() => import("./Components/PublicRegisterUser"));
 const PublicContactForm = lazy(() => import("./Pages/PublicContactForm"));
+const PublicPassForm = lazy(() => import("./Pages/PublicPassForm"));
 const Ticket = lazy(() => import("./Pages/Ticket"));
 const GuestCard = lazy(() => import("./Pages/GuestCard"));
 const PublicRsvp = lazy(() => import("./Pages/PublicRsvp"));
@@ -86,6 +87,7 @@ const privateRoutes = [
   "/city-lifestyle",
   // Public guest card page (/guest-card): photo + name -> downloadable card.
   "/guest-card",
+  "/form",
   // Attendance reminder Yes / No pages opened from WhatsApp (/rsvp/yes/:token).
   "/rsvp",
 ];
@@ -127,7 +129,7 @@ function App() {
     // a slow / cold server can never keep a loader running on the Home page.
     // Every private page still loads the profile as before.
     const path = window.location.pathname;
-    const isPublicSitePage = path === "/" || path === "/city-lifestyle" || path === "/creator";
+    const isPublicSitePage = path === "/" || path === "/city-lifestyle" || path === "/creator" || path === "/form";
 
     if (localStorage.getItem("token") && !isPublicSitePage) {
       dispatch(getProfile());
@@ -168,11 +170,9 @@ function App() {
           <Route path="/r/:token" element={<PublicRegisterUser />} />
           {/* NEW: single-QR invitation page opened from the WhatsApp link */}
           <Route path="/ticket" element={<Ticket />} />
-          {/* City Lifestyle: the ONLY public form is the creator form.
-              Entries go to this app's own Contact Book (Source = City Lifestyle).
-              The Parv form (/form) lives on the Parv website, not here. */}
+          {/* /creator = creator form (Contact Book only). /form = instant event pass. */}
           <Route path="/creator" element={<PublicContactForm creator />} />
-          <Route path="/form" element={<Navigate to="/creator" replace />} />
+          <Route path="/form" element={<PublicPassForm />} />
           {/* Guest card link: guest uploads a photo + types a name, downloads the card */}
           <Route path="/guest-card" element={<GuestCard />} />
           {/* Attendance reminder: Yes / No pages opened from the WhatsApp buttons.

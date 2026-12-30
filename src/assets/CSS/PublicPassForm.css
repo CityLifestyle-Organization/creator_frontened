@@ -1,0 +1,13 @@
+.passForm { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 24px 16px; background: #0f1b33; box-sizing: border-box; }
+.passForm__card { width: 100%; max-width: 420px; background: #fff; color: #172033; border-radius: 16px; overflow: hidden; }
+.passForm__card header { background: #172a52; padding: 20px; text-align: center; }
+.passForm__card header img { max-width: 160px; }
+.passForm__card h1 { margin: 12px 0 0; font-size: 18px; color: #fff; }
+.passForm form, .passForm__note { padding: 20px; margin: 0; }
+.passForm__note { text-align: center; }
+.passForm label { display: block; margin-bottom: 14px; font-size: 14px; font-weight: 600; text-align: left; }
+.passForm input, .passForm select { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; font-size: 16px; border: 1px solid #c9d1e0; border-radius: 8px; box-sizing: border-box; background: #fff; color: #172033; }
+.passForm input.passForm__trap { position: absolute; left: -9999px; width: 1px; }
+.passForm__button { display: block; width: 100%; padding: 13px; border: 0; border-radius: 8px; background: #2457c5; color: #fff; font-size: 16px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; box-sizing: border-box; }
+.passForm__button:disabled { opacity: 0.6; }
+.passForm__error { color: #b42318; font-size: 14px; }
