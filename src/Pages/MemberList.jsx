@@ -104,7 +104,7 @@ export default function MemberList() {
   const [search, setSearch] = useState("");
   const [professionFilter, setProfessionFilter] = useState("");
   const [referenceFilter, setReferenceFilter] = useState([]);
-  const [eventTag, setEventTag] = useState("");
+  const [eventTagFilter, setEventTagFilter] = useState([]);
   const [eventTags, setEventTags] = useState([]);
   const [movedFilter, setMovedFilter] = useState("");
   const [sourceFilter, setSourceFilter] = useState("");
@@ -147,7 +147,7 @@ export default function MemberList() {
         (references.length > 0 && referenceFilter.length >= references.length)
           ? undefined
           : referenceFilter.join("|"),
-      eventTag: eventTag || undefined,
+      eventTag: eventTagFilter.length ? eventTagFilter.join("|~|") : undefined,
       moved: movedFilter || undefined,
       source: sourceFilter || undefined,
       fixType: movedFilter === "needsFix" && fixType ? fixType : undefined,
@@ -156,7 +156,7 @@ export default function MemberList() {
       // Default entry = no eventId: every running event counts.
       eventId: selectedEventId || undefined,
     }),
-    [search, professionFilter, referenceFilter, references, eventTag, movedFilter, sourceFilter, fixType, selectedEventId]
+    [search, professionFilter, referenceFilter, references, eventTagFilter, movedFilter, sourceFilter, fixType, selectedEventId]
   );
 
   // Debounced search box.
@@ -1144,14 +1144,14 @@ export default function MemberList() {
             options={referenceOptions}
           />
 
-          <CommonSelect
-            className="contactPage__filterSelect"
-            value={eventTag}
-            onChange={(e) => {
-              setEventTag(e.target.value);
+          <MultiSelect
+            value={eventTagFilter}
+            onChange={(next) => {
+              setEventTagFilter(next);
               setCurrentPage(1);
             }}
             placeholder="All Event Tags"
+            searchPlaceholder="Search event tag..."
             options={eventTags.map((t) => ({ value: t, label: t }))}
           />
         </div>
