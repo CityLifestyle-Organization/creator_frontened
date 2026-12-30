@@ -271,3 +271,5 @@
 }
 .pass--embedded .pass__state { margin: 20px 0; }
 .pass--embedded a.pass__btn { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+/* Name / Mobile / Entry Type pass: large event logo */
+.pass--simple .pass__logo { width: 240px; max-width: 100%; }

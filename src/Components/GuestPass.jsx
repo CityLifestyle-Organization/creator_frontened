@@ -151,13 +151,16 @@ export default function GuestPass({ invitationId: rawInvitationId, embedded = fa
     !embedded && bgUrl
       ? { backgroundImage: `url("${bgUrl}")`, backgroundSize: "cover", backgroundPosition: "center top" }
       : undefined;
+  // Name + Mobile + Entry Type only; no "In association with" section.
+  const simple = Boolean(event.simplePass);
+  const entryLabel = guests === 1 ? "Single" : guests === 2 ? "Couple" : `${guests} Persons`;
   const logoSrc = event.passLogo || parvLogo;
   // Partner strips of THIS event; empty = the default pictures.
   const associationSrc = event.passAssociationLogos || associationLogos;
   const supporterSrc = event.passSupporterLogos || supporterLogos;
 
   return (
-    <div className={`pass${embedded ? " pass--embedded" : ""}`} style={passStyle}>
+    <div className={`pass${embedded ? " pass--embedded" : ""}${simple ? " pass--simple" : ""}`} style={passStyle}>
       <div className="pass__ticket">
         {/* ---------- top half: branding ---------- */}
         <div className="pass__top">
@@ -174,12 +177,16 @@ export default function GuestPass({ invitationId: rawInvitationId, embedded = fa
             Event Entry Pass
           </p>
 
-          <span className="pass__chip pass__chip--grey pass__chip--block">IN ASSOCIATION WITH</span>
-          <img
-            className="pass__partners"
-            src={associationSrc}
-            alt="In association with"
-          />
+          {!simple && (
+            <>
+              <span className="pass__chip pass__chip--grey pass__chip--block">IN ASSOCIATION WITH</span>
+              <img
+                className="pass__partners"
+                src={associationSrc}
+                alt="In association with"
+              />
+            </>
+          )}
 
           <div className="pass__tear" />
         </div>
@@ -191,15 +198,17 @@ export default function GuestPass({ invitationId: rawInvitationId, embedded = fa
               <dt><FaUser className="pass__icon" />Guest Name</dt>
               <dd>{invite.guestName}</dd>
             </div>
-            <div>
-              <dt><FaBuilding className="pass__icon" />Company/ Brand</dt>
-              <dd>{invite.companyName?.trim() || "-"}</dd>
-            </div>
+            {!simple && (
+              <div>
+                <dt><FaBuilding className="pass__icon" />Company/ Brand</dt>
+                <dd>{invite.companyName?.trim() || "-"}</dd>
+              </div>
+            )}
             <div>
               <dt><FaPhoneAlt className="pass__icon" />Mobile</dt>
               <dd>{invite.mobileNumber}</dd>
             </div>
-            {references.length > 0 && (
+            {!simple && references.length > 0 && (
               <div className="pass__row--refs">
                 <dt><FaUserFriends className="pass__icon" />Invited By</dt>
                 <dd>
@@ -218,8 +227,8 @@ export default function GuestPass({ invitationId: rawInvitationId, embedded = fa
               </div>
             )}
             <div>
-              <dt><FaUsers className="pass__icon" />Allowed Entry</dt>
-              <dd> {guests}</dd>
+              <dt><FaUsers className="pass__icon" />{simple ? "Entry Type" : "Allowed Entry"}</dt>
+              <dd>{simple ? entryLabel : guests}</dd>
             </div>
           </dl>
 
@@ -238,9 +247,11 @@ export default function GuestPass({ invitationId: rawInvitationId, embedded = fa
             {badge}
           </p>
 
-          <span className="pass__chip pass__chip--grey pass__chip--block pass__chip--supported">
-            SUPPORTED BY
-          </span>
+          {!simple && (
+            <span className="pass__chip pass__chip--grey pass__chip--block pass__chip--supported">
+              SUPPORTED BY
+            </span>
+          )}
           <img className="pass__partners" src={supporterSrc} alt="Event supporters" />
         </div>
       </div>

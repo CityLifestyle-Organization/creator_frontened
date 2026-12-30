@@ -11,6 +11,7 @@ import { showError, showSuccess } from "../utilits/toast";
 import { getErrorText } from "../utilits/apiError";
 import ContactPhotoPicker from "./ContactPhotoPicker";
 import prepareImageFile from "../utilits/prepareImageFile";
+import { isSimpleEvent } from "../utilits/simpleEvents";
 import { getInstagramUrl, instagramLinkError } from "../utilits/instagram";
 import {
   getPublicCategoriesApi,
@@ -188,6 +189,8 @@ export default function CreateContactModal({
 
   // A new guest belongs to the event picked in the header dropdown.
   const { effectiveEventId } = useGlobalEvent();
+  // Guest List of a "simple" event: only Name + Number are compulsory.
+  const simpleEvent = !publicMode && isSimpleEvent(effectiveEventId);
 
   useEffect(() => {
     if (!publicMode) dispatch(clearContactState());
@@ -489,7 +492,7 @@ export default function CreateContactModal({
     }
 
     // /creator page: Area and Reference are not compulsory.
-    if (req && !creatorMode && !formData.area.trim()) {
+    if (req && !creatorMode && !simpleEvent && !formData.area.trim()) {
       errors.area = "Area is required.";
     }
 
@@ -564,7 +567,7 @@ export default function CreateContactModal({
       }
     }
 
-    if (req && !creatorMode && resolvePendingReferences().length === 0) {
+    if (req && !creatorMode && !simpleEvent && resolvePendingReferences().length === 0) {
       errors.references = "At least one Reference is required.";
     }
 
@@ -1022,7 +1025,7 @@ export default function CreateContactModal({
 
           <div className="contactFieldGroup">
             <label className="contactFieldLabel">
-              Area {!isEditMode && !creatorMode && <span className="contactRequired">*</span>}
+              Area {!isEditMode && !creatorMode && !simpleEvent && <span className="contactRequired">*</span>}
             </label>
             <input
               type="text"
@@ -1280,9 +1283,24 @@ export default function CreateContactModal({
 
           <div className="contactFieldGroup contactFieldGroupFull">
             <label className="contactFieldLabel">
-              Reference {!isEditMode && !creatorMode && <span className="contactRequired">*</span>}
+              Reference {!isEditMode && !creatorMode && !simpleEvent && <span className="contactRequired">*</span>}
             </label>
-            {!formLink && (
+            {!formLink && simpleEvent && (
+              <select
+                className="contactFieldInput"
+                value={references[0] || ""}
+                onChange={(e) => setReferences(e.target.value ? [e.target.value] : [])}
+              >
+                <option value="">Select reference</option>
+                {references[0] && !["ArtBook", "City Lifestyle"].includes(references[0]) && (
+                  <option value={references[0]}>{references[0]}</option>
+                )}
+                <option value="ArtBook">ArtBook</option>
+                <option value="City Lifestyle">City Lifestyle</option>
+              </select>
+            )}
+
+            {!formLink && !simpleEvent && (
               <div className="referenceInputRow">
                 <input
                   type="text"
@@ -1302,7 +1320,7 @@ export default function CreateContactModal({
               </div>
             )}
 
-            {references.length > 0 && (
+            {!simpleEvent && references.length > 0 && (
               <div className="referenceChipList">
                 {references.map((reference, index) => (
                   <span key={`${reference}-${index}`} className="referenceChip">
