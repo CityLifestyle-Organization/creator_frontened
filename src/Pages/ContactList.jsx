@@ -65,6 +65,7 @@ import { confirmBlockedContacts } from "../utilits/blockedConfirm";
 import "../assets/CSS/ContactList.css";
 import useClickOutside from "../hooks/useClickOutside";
 import useActionMenuRoom from "../hooks/useActionMenuRoom";
+import FormSwitch from "../Components/FormSwitch";
 
 // Options for the "rows per page" select. Lives in the page (not inside
 // CommonSelect) since CommonSelect must never hardcode page-specific
@@ -1967,6 +1968,9 @@ const sortedReferenceFilterOptions = useMemo(
         }
         actions={
           <div className="contactPage__headerActions">
+            {/* Open / Close the public pass form (/form) */}
+            <FormSwitch name="pass" label="Pass form (/form)" />
+
             <button
               type="button"
               className="contactPage__exportButton"

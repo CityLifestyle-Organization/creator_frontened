@@ -889,7 +889,6 @@ export default function MemberList() {
           <div className="contactPage__headerActions">
             {/* Open / Close the public creator form (/creator) - no code change needed */}
             <FormSwitch name="creator" label="Creator form (/creator)" />
-            <FormSwitch name="pass" label="Pass form (/form)" />
             <button
               type="button"
               className="contactPage__createButton"

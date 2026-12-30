@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import publicApi from "../api/publicApi";
 import logo from "../assets/images/run/city-lifestyle-white.png";
+import artbook from "../assets/images/sufi/artbook.png";
+import title from "../assets/images/sufi/title.png";
 import "../assets/CSS/PublicPassForm.css";
 
-const EMPTY = { fullName: "", whatsappNumber: "", entryType: "Single", reference: "", website: "" };
+const EMPTY = { fullName: "", whatsappNumber: "", entryType: "Single", persons: "", reference: "", website: "" };
 const errorText = (error) => error.response?.data?.message || "Something went wrong. Please try again.";
 
 export default function PublicPassForm() {
@@ -48,7 +50,7 @@ export default function PublicPassForm() {
         <p>{result.message || "Thank you!"}</p>
         {result.invitationId && (
           <a className="passForm__button" href={`/ticket?qr=${result.invitationId}`}>
-            View Pass
+            View Pass →
           </a>
         )}
       </div>
@@ -56,34 +58,26 @@ export default function PublicPassForm() {
   } else {
     content = (
       <form onSubmit={submit}>
-        <label>
-          Full Name *
-          <input value={form.fullName} onChange={set("fullName")} maxLength={80} autoComplete="name" required />
-        </label>
-        <label>
-          WhatsApp Number *
-          <input type="tel" value={form.whatsappNumber} onChange={set("whatsappNumber")} autoComplete="tel" required />
-        </label>
-        <label>
-          Entry Type *
-          <select value={form.entryType} onChange={set("entryType")}>
-            <option value="Single">Single (1 entry)</option>
-            <option value="Couple">Couple (2 entries)</option>
-          </select>
-        </label>
-        <label>
-          Reference *
-          <input value={form.reference} onChange={set("reference")} list="passFormReferences" maxLength={60} required />
-          <datalist id="passFormReferences">
-            {info.references.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
-        </label>
+        <input aria-label="Full Name" placeholder="FULL NAME *" value={form.fullName} onChange={set("fullName")} maxLength={80} autoComplete="name" required />
+        <input aria-label="WhatsApp Number" placeholder="WHATSAPP NUMBER *" type="tel" value={form.whatsappNumber} onChange={set("whatsappNumber")} autoComplete="tel" required />
+        <select aria-label="Entry Type" value={form.entryType} onChange={set("entryType")}>
+          <option value="Single">ENTRY TYPE: SINGLE (1 ENTRY)</option>
+          <option value="Couple">ENTRY TYPE: COUPLE (2 ENTRIES)</option>
+          <option value="Manual">ENTRY TYPE: MANUAL</option>
+        </select>
+        {form.entryType === "Manual" && (
+          <input aria-label="Persons" placeholder="NUMBER OF PERSONS *" type="number" inputMode="numeric" min={1} max={1000} value={form.persons} onChange={set("persons")} required />
+        )}
+        <input aria-label="Reference" placeholder="REFERENCE *" value={form.reference} onChange={set("reference")} list="passFormReferences" maxLength={60} required />
+        <datalist id="passFormReferences">
+          {info.references.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
         <input className="passForm__trap" value={form.website} onChange={set("website")} tabIndex={-1} autoComplete="off" aria-hidden="true" />
         {error && <p className="passForm__error" role="alert">{error}</p>}
         <button className="passForm__button" type="submit" disabled={sending}>
-          {sending ? "Please wait..." : "Get Pass"}
+          {sending ? "Please wait..." : "Get Your Pass →"}
         </button>
       </form>
     );
@@ -91,11 +85,26 @@ export default function PublicPassForm() {
 
   return (
     <main className="passForm">
+      <header className="passForm__logos">
+        <img className="passForm__artbook" src={artbook} alt="ArtBook presents" />
+        <img className="passForm__brand" src={logo} alt="City Lifestyle" />
+      </header>
+
+      <section className="passForm__hero">
+        <h1>
+          <img src={title} alt="New Year's Eve Sufi Night with ISHQ" />
+        </h1>
+        <p className="passForm__date">31ST DECEMBER 2026</p>
+        <p className="passForm__venue">
+          <strong>PERROQUET CAFE, BAR &amp; RESTAURANT</strong>
+          <span>Dumas, Surat · Including Food</span>
+        </p>
+      </section>
+
       <section className="passForm__card">
-        <header>
-          <img src={logo} alt="City Lifestyle" />
-          {info && <h1>{info.eventTitle}</h1>}
-        </header>
+        <span className="passForm__star" aria-hidden="true">★</span>
+        <h2>REGISTER<br />NOW</h2>
+        <p className="passForm__tagline">ONE NIGHT. INFINITE EMOTIONS.</p>
         {content}
       </section>
     </main>
