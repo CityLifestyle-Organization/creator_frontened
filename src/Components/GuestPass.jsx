@@ -208,7 +208,7 @@ export default function GuestPass({ invitationId: rawInvitationId, embedded = fa
               <dt><FaPhoneAlt className="pass__icon" />Mobile</dt>
               <dd>{invite.mobileNumber}</dd>
             </div>
-            {!simple && references.length > 0 && (
+            {references.length > 0 && (
               <div className="pass__row--refs">
                 <dt><FaUserFriends className="pass__icon" />Invited By</dt>
                 <dd>
