@@ -151,9 +151,13 @@ export default function GuestPass({ invitationId: rawInvitationId, embedded = fa
     !embedded && bgUrl
       ? { backgroundImage: `url("${bgUrl}")`, backgroundSize: "cover", backgroundPosition: "center top" }
       : undefined;
-  // Name + Mobile + Entry Type only; no "In association with" section.
+  // Name + Mobile + Invited By + Allowed Entry only; no "In association with" section.
   const simple = Boolean(event.simplePass);
-  const entryLabel = guests === 1 ? "Single" : guests === 2 ? "Couple" : `${guests} Persons`;
+  const issuedOn = invite.issuedAt
+    ? new Date(invite.issuedAt).toLocaleDateString("en-GB", {
+        day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata",
+      })
+    : "";
   const logoSrc = event.passLogo || parvLogo;
   // Partner strips of THIS event; empty = the default pictures.
   const associationSrc = event.passAssociationLogos || associationLogos;
@@ -172,10 +176,17 @@ export default function GuestPass({ invitationId: rawInvitationId, embedded = fa
           {/* The Parv logo already spells the event name, so the title is only
               kept for screen readers / SEO. */}
           <h1 className="pass__title pass__srOnly">{event.title}</h1>
-          <p className="pass__sub">
-            <FaCalendarCheck className="pass__icon" />
-            Event Entry Pass
-          </p>
+          {simple ? (
+            <>
+              {issuedOn && <p className="pass__issued">Issued on {issuedOn}</p>}
+              <p className="pass__free">Complimentary pass • Not for sale or resale</p>
+            </>
+          ) : (
+            <p className="pass__sub">
+              <FaCalendarCheck className="pass__icon" />
+              Event Entry Pass
+            </p>
+          )}
 
           {!simple && (
             <>
@@ -227,8 +238,8 @@ export default function GuestPass({ invitationId: rawInvitationId, embedded = fa
               </div>
             )}
             <div>
-              <dt><FaUsers className="pass__icon" />{simple ? "Entry Type" : "Allowed Entry"}</dt>
-              <dd>{simple ? entryLabel : guests}</dd>
+              <dt><FaUsers className="pass__icon" />Allowed Entry</dt>
+              <dd>{guests}</dd>
             </div>
           </dl>
 
