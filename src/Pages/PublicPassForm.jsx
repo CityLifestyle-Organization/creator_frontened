@@ -5,6 +5,8 @@ import artbook from "../assets/images/sufi/artbook.png";
 import title from "../assets/images/sufi/title.png";
 import "../assets/CSS/PublicPassForm.css";
 
+// Same two choices as the Guest List form for this event.
+const REFERENCES = ["ArtBook", "City Lifestyle"];
 const EMPTY = { fullName: "", whatsappNumber: "", entryType: "Single", persons: "", reference: "", website: "" };
 const errorText = (error) => error.response?.data?.message || "Something went wrong. Please try again.";
 
@@ -61,19 +63,19 @@ export default function PublicPassForm() {
         <input aria-label="Full Name" placeholder="FULL NAME *" value={form.fullName} onChange={set("fullName")} maxLength={80} autoComplete="name" required />
         <input aria-label="WhatsApp Number" placeholder="WHATSAPP NUMBER *" type="tel" value={form.whatsappNumber} onChange={set("whatsappNumber")} autoComplete="tel" required />
         <select aria-label="Entry Type" value={form.entryType} onChange={set("entryType")}>
-          <option value="Single">ENTRY TYPE: SINGLE (1 ENTRY)</option>
-          <option value="Couple">ENTRY TYPE: COUPLE (2 ENTRIES)</option>
-          <option value="Manual">ENTRY TYPE: MANUAL</option>
+          <option value="Single">SINGLE</option>
+          <option value="Couple">COUPLE</option>
+          <option value="Manual">MANUAL</option>
         </select>
         {form.entryType === "Manual" && (
           <input aria-label="Persons" placeholder="NUMBER OF PERSONS *" type="number" inputMode="numeric" min={1} max={1000} value={form.persons} onChange={set("persons")} required />
         )}
-        <input aria-label="Reference" placeholder="REFERENCE *" value={form.reference} onChange={set("reference")} list="passFormReferences" maxLength={60} required />
-        <datalist id="passFormReferences">
-          {info.references.map((name) => (
-            <option key={name} value={name} />
+        <select aria-label="Reference" value={form.reference} onChange={set("reference")} required>
+          <option value="">REFERENCE *</option>
+          {REFERENCES.map((name) => (
+            <option key={name} value={name}>{name.toUpperCase()}</option>
           ))}
-        </datalist>
+        </select>
         <input className="passForm__trap" value={form.website} onChange={set("website")} tabIndex={-1} autoComplete="off" aria-hidden="true" />
         {error && <p className="passForm__error" role="alert">{error}</p>}
         <button className="passForm__button" type="submit" disabled={sending}>
