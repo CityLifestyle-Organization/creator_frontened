@@ -33,6 +33,7 @@ import {
   getAllMembersApi,
   getMemberProfessionsApi,
   getMemberReferencesApi,
+  getMemberEventTagsApi,
   deleteMemberApi,
   bulkDeleteMembersApi,
   exportMembersApi,
@@ -77,9 +78,8 @@ const SOURCE_TABS = [
   { value: "lr", label: "Let's Run", countKey: "lr", tone: "src-lr" },
   { value: "creator", label: "City Lifestyle", countKey: "creator", tone: "src-creator" },
   { value: "sparkle", label: "Sparkle", countKey: "sparkle", tone: "src-sparkle" },
-  { value: "sufi", label: "Sufi", countKey: "sufi", tone: "src-sufi" },
 ];
-const SOURCE_LABEL = { cl: "Parv", lr: "Let's Run", cafe: "Achieve", creator: "City Lifestyle", sparkle: "Sparkle", sufi: "Sufi" };
+const SOURCE_LABEL = { cl: "Parv", lr: "Let's Run", cafe: "Achieve", creator: "City Lifestyle", sparkle: "Sparkle" };
 
 // Inside the Needs Fix tab: show every problem row, or only one kind.
 const FIX_TABS = [
@@ -104,6 +104,8 @@ export default function MemberList() {
   const [search, setSearch] = useState("");
   const [professionFilter, setProfessionFilter] = useState("");
   const [referenceFilter, setReferenceFilter] = useState([]);
+  const [eventTag, setEventTag] = useState("");
+  const [eventTags, setEventTags] = useState([]);
   const [movedFilter, setMovedFilter] = useState("");
   const [sourceFilter, setSourceFilter] = useState("");
   const [connected, setConnected] = useState({});
@@ -145,6 +147,7 @@ export default function MemberList() {
         (references.length > 0 && referenceFilter.length >= references.length)
           ? undefined
           : referenceFilter.join("|"),
+      eventTag: eventTag || undefined,
       moved: movedFilter || undefined,
       source: sourceFilter || undefined,
       fixType: movedFilter === "needsFix" && fixType ? fixType : undefined,
@@ -153,7 +156,7 @@ export default function MemberList() {
       // Default entry = no eventId: every running event counts.
       eventId: selectedEventId || undefined,
     }),
-    [search, professionFilter, referenceFilter, references, movedFilter, sourceFilter, fixType, selectedEventId]
+    [search, professionFilter, referenceFilter, references, eventTag, movedFilter, sourceFilter, fixType, selectedEventId]
   );
 
   // Debounced search box.
@@ -167,10 +170,12 @@ export default function MemberList() {
 
   const loadFilterOptions = useCallback(async () => {
     try {
-      const [prof, refs] = await Promise.all([
+      const [prof, refs, tags] = await Promise.all([
         getMemberProfessionsApi(),
         getMemberReferencesApi(),
+        getMemberEventTagsApi(),
       ]);
+      setEventTags(tags?.data || []);
       setProfessions(prof?.data || []);
       setReferences(refs?.data || []);
     } catch {
@@ -583,6 +588,23 @@ export default function MemberList() {
         },
       },
       {
+        key: "eventTags",
+        label: "Event Tags",
+        sortable: false,
+        render: (m) =>
+          m.eventTags?.length ? (
+            <span className="memberPage__tags">
+              {m.eventTags.map((t) => (
+                <span key={t} className="memberPage__tag memberPage__tag--event">
+                  {t}
+                </span>
+              ))}
+            </span>
+          ) : (
+            "-"
+          ),
+      },
+      {
         key: "memberStatus",
         label: "Status",
         sortable: false,
@@ -832,7 +854,7 @@ export default function MemberList() {
           {isImportOpen && (
             <ImportMembersModal
               defaultSource={SELF_SOURCE}
-              sources={SOURCE_TABS.filter((t) => t.value && t.value !== "sparkle" && t.value !== "sufi").map((t) => ({
+              sources={SOURCE_TABS.filter((t) => t.value && t.value !== "sparkle").map((t) => ({
                 value: t.value,
                 label: t.label,
                 disabled: t.value !== SELF_SOURCE && connected[t.value] === false,
@@ -1120,6 +1142,17 @@ export default function MemberList() {
             placeholder="All References"
             searchPlaceholder="Search reference..."
             options={referenceOptions}
+          />
+
+          <CommonSelect
+            className="contactPage__filterSelect"
+            value={eventTag}
+            onChange={(e) => {
+              setEventTag(e.target.value);
+              setCurrentPage(1);
+            }}
+            placeholder="All Event Tags"
+            options={eventTags.map((t) => ({ value: t, label: t }))}
           />
         </div>
 
