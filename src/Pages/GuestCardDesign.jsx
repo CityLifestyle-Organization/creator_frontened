@@ -16,6 +16,7 @@ import { confirmDialog } from "../utilits/appSwal";
 import { getErrorText } from "../utilits/apiError";
 import { showError, showSuccess } from "../utilits/toast";
 import { copyText } from "../utilits/copyText";
+import { useGlobalEvent } from "../context/EventContext";
 
 import "../assets/CSS/ContactList.css";
 import "../assets/CSS/InviteCards.css";
@@ -35,7 +36,13 @@ const round1 = (n) => Math.round(n * 10) / 10;
 
 // ADMIN page: the design of the guest card link (guests add their own photo + name).
 // Completely separate from "Invitation Cards" (WhatsApp cards with only the name).
+// Event-wise page: a new event in the header = a fresh page.
 export default function GuestCardDesign() {
+  const { effectiveEventId } = useGlobalEvent();
+  return <GuestCardDesignView key={effectiveEventId} eventId={effectiveEventId} />;
+}
+
+function GuestCardDesignView({ eventId }) {
   const fileRef = useRef(null);
   const [design, setDesign] = useState(null); // { hasDesign, width, height, originalName, updatedAt }
   const [busy, setBusy] = useState(false);
@@ -50,7 +57,7 @@ export default function GuestCardDesign() {
   const [sampleUrl, setSampleUrl] = useState(""); // a test photo, only for this preview (never saved)
   const sampleRef = useRef(null);
 
-  const guestCardLink = `${window.location.origin}/guest-card`;
+  const guestCardLink = `${window.location.origin}/guest-card${eventId ? `?event=${eventId}` : ""}`;
 
   const applyDesign = useCallback((info) => {
     setDesign(info);
@@ -63,10 +70,10 @@ export default function GuestCardDesign() {
   }, []);
 
   useEffect(() => {
-    getGuestDesignApi()
+    getGuestDesignApi(eventId)
       .then((res) => applyDesign(res.data))
       .catch(() => setDesign({ hasDesign: false }));
-  }, [applyDesign]);
+  }, [applyDesign, eventId]);
 
   // Load the blank card picture whenever the design changes.
   useEffect(() => {
@@ -76,7 +83,7 @@ export default function GuestCardDesign() {
     }
     let url = "";
     let cancelled = false;
-    getGuestDesignImageApi()
+    getGuestDesignImageApi(eventId)
       .then((blob) => {
         if (cancelled) return;
         url = URL.createObjectURL(blob);
@@ -87,7 +94,7 @@ export default function GuestCardDesign() {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [design?.hasDesign, design?.updatedAt]);
+  }, [design?.hasDesign, design?.updatedAt, eventId]);
 
   const nameChanged = JSON.stringify(style) !== JSON.stringify(savedStyle);
   const photoChanged = JSON.stringify(photoBox) !== JSON.stringify(savedPhotoBox);
@@ -103,7 +110,7 @@ export default function GuestCardDesign() {
 
     setBusy(true);
     try {
-      const res = await uploadGuestDesignApi(file);
+      const res = await uploadGuestDesignApi(file, eventId);
       applyDesign(res.data);
       showSuccess(res.message);
     } catch (err) {
@@ -151,7 +158,7 @@ export default function GuestCardDesign() {
     if (!ok) return;
     setBusy(true);
     try {
-      const res = await removeGuestDesignApi();
+      const res = await removeGuestDesignApi(eventId);
       applyDesign(res.data);
       showSuccess(res.message);
     } catch (err) {
@@ -190,8 +197,8 @@ export default function GuestCardDesign() {
     setSaving(true);
     try {
       let res;
-      if (nameChanged) res = await saveGuestNameStyleApi(style);
-      if (photoChanged) res = await saveGuestPhotoBoxApi(photoBox);
+      if (nameChanged) res = await saveGuestNameStyleApi(style, eventId);
+      if (photoChanged) res = await saveGuestPhotoBoxApi(photoBox, eventId);
       applyDesign(res.data);
       showSuccess("Guest card positions saved.");
     } catch (err) {

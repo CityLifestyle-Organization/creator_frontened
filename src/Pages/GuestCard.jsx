@@ -33,6 +33,8 @@ const errorText = async (err) => {
 // The card is shown like the real invitation: tap the photo spot to upload,
 // type a name (it appears on the card live), then create + download.
 export default function GuestCard() {
+  // Which event's card: /guest-card?event=<id>
+  const event = new URLSearchParams(window.location.search).get("event") || undefined;
   const [info, setInfo] = useState(null); // null = loading
   const [failed, setFailed] = useState(false);
   const [photo, setPhoto] = useState(null);
@@ -44,10 +46,10 @@ export default function GuestCard() {
   const fileRef = useRef(null);
 
   useEffect(() => {
-    getGuestCardInfoApi()
+    getGuestCardInfoApi(event)
       .then((res) => (res?.data?.hasDesign ? setInfo(res.data) : setFailed(true)))
       .catch(() => setFailed(true));
-  }, []);
+  }, [event]);
 
   useEffect(() => () => photoUrl && URL.revokeObjectURL(photoUrl), [photoUrl]);
   useEffect(() => () => cardUrl && URL.revokeObjectURL(cardUrl), [cardUrl]);
@@ -77,7 +79,7 @@ export default function GuestCard() {
     setBusy(true);
     setError("");
     try {
-      const blob = await generateGuestCardApi({ photo, name: cleanName });
+      const blob = await generateGuestCardApi({ photo, name: cleanName, event });
       setCardUrl(URL.createObjectURL(blob));
     } catch (err) {
       setError((await errorText(err)) || "Could not create the card. Please try again.");
@@ -124,7 +126,7 @@ export default function GuestCard() {
               </div>
             ) : (
               <div className="gc-card">
-                <img className="gc-design" src={guestCardDesignUrl(info.version)} alt="Invitation card" draggable={false} />
+                <img className="gc-design" src={guestCardDesignUrl(info.version, event)} alt="Invitation card" draggable={false} />
 
                 <button
                   type="button"

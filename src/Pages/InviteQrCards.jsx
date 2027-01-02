@@ -48,6 +48,7 @@ import "../assets/CSS/CreateCompanyCategoryModal.css";
 import "../assets/CSS/InviteCards.css";
 import { saveCsvText } from "../utilits/download";
 import useClickOutside from "../hooks/useClickOutside";
+import { useGlobalEvent } from "../context/EventContext";
 import { formatDateTime } from "../utilits/dateFormat";
 import { ALL_ROWS_OPTION } from "../utilits/rowsPerPage";
 
@@ -80,7 +81,14 @@ const downloadSample = () => saveCsvText(SAMPLE_CSV, "invitation_guests_sample.c
 
 const shortMobile = (value) => String(value || "").replace(/^91(?=\d{10}$)/, "");
 
+// Event-wise page: a new event in the header = a fresh page (list, design,
+// selection and popups all start again).
 export default function InviteQrCards() {
+  const { effectiveEventId } = useGlobalEvent();
+  return <InviteQrCardsView key={effectiveEventId} eventId={effectiveEventId} />;
+}
+
+function InviteQrCardsView({ eventId }) {
   const csvRef = useRef(null);
   const designRef = useRef(null);
   const actionMenuRef = useRef(null);
@@ -151,6 +159,7 @@ export default function InviteQrCards() {
   const load = useCallback(async () => {
     try {
       const res = await listInviteQrApi({
+        eventId: eventId || undefined,
         page: currentPage,
         limit: rowsPerPage,
         search: search.trim() || undefined,
@@ -166,7 +175,7 @@ export default function InviteQrCards() {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, rowsPerPage, search, status]);
+  }, [currentPage, rowsPerPage, search, status, eventId]);
 
   useEffect(() => {
     load();
@@ -184,7 +193,7 @@ export default function InviteQrCards() {
 
   // ---------- design ----------
   useEffect(() => {
-    getInviteDesignApi()
+    getInviteDesignApi(eventId)
       .then((res) => applyDesign(res.data))
       .catch(() => {});
   }, []);
@@ -206,7 +215,7 @@ export default function InviteQrCards() {
 
     setDesignBusy(true);
     try {
-      const res = await uploadInviteDesignApi(file);
+      const res = await uploadInviteDesignApi(file, eventId);
       applyDesign(res.data);
       showSuccess(res.message);
       setPreviewOpen(true);
@@ -228,7 +237,7 @@ export default function InviteQrCards() {
 
     setDesignBusy(true);
     try {
-      const res = await removeInviteDesignApi();
+      const res = await removeInviteDesignApi(eventId);
       applyDesign(res.data);
       showSuccess(res.message);
     } catch (err) {
@@ -246,7 +255,7 @@ export default function InviteQrCards() {
     const t = setTimeout(async () => {
       setPreviewLoading(true);
       try {
-        const blob = await previewInviteQrApi(previewName.trim() || "Guest Name", style);
+        const blob = await previewInviteQrApi(previewName.trim() || "Guest Name", style, eventId);
         if (cancelled) return;
         const objectUrl = URL.createObjectURL(blob);
         setPreviewUrl((old) => {
@@ -288,7 +297,7 @@ export default function InviteQrCards() {
   const handleSaveStyle = async () => {
     setSavingStyle(true);
     try {
-      const res = await saveInviteNameStyleApi(style);
+      const res = await saveInviteNameStyleApi(style, eventId);
       applyDesign(res.data); // also makes the saved position the current one
       showSuccess(res.message);
       setPreviewOpen(false); // saved -> close the popup
@@ -339,7 +348,7 @@ export default function InviteQrCards() {
       const res =
         modal.mode === "edit"
           ? await updateInviteGuestApi(modal.guest._id, { name, mobile: digits })
-          : await createInviteGuestApi({ name, mobile: digits });
+          : await createInviteGuestApi({ name, mobile: digits }, eventId);
       showSuccess(res.message);
       setModal(null);
       load();
@@ -358,7 +367,7 @@ export default function InviteQrCards() {
 
     setBusy(true);
     try {
-      const res = await importInviteCsvApi(file);
+      const res = await importInviteCsvApi(file, { eventId });
       const d = res.data;
 
       if (d.invalid || d.alreadyAdded) {
@@ -416,7 +425,7 @@ export default function InviteQrCards() {
 
       setBusy(true);
       try {
-        const res = await sendInviteQrApi(body);
+        const res = await sendInviteQrApi(body, eventId);
         showSuccess(res.message);
         setSelected({});
         load();
